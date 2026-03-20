@@ -1,0 +1,105 @@
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="navbar-icon">🌿</span>
+    <span class="navbar-title">Gestión de Productos</span>
+  </div>
+  <button class="btn btn-accent" (click)="openCreate()">+ Nuevo Producto</button>
+</nav>
+
+<!-- ── Main content ── -->
+<main class="main-content">
+
+  <!-- Alerts -->
+  <div class="alert alert-error" *ngIf="error()">
+    <span class="alert-icon">✕</span> {{ error() }}
+  </div>
+  <div class="alert alert-success" *ngIf="successMsg()">
+    <span class="alert-icon">✓</span> {{ successMsg() }}
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-backdrop" *ngIf="showForm()">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>{{ editingId() ? '✏️ Editar Producto' : '🌱 Nuevo Producto' }}</h2>
+      </div>
+      <form (ngSubmit)="submitForm()" #f="ngForm">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" [(ngModel)]="form.nombre" name="nombre" required placeholder="Nombre del producto" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Precio ($)</label>
+            <input type="number" [(ngModel)]="form.precio" name="precio" required min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label>Cantidad</label>
+            <input type="number" [(ngModel)]="form.cantidad" name="cantidad" required min="0" placeholder="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <input type="text" [(ngModel)]="form.categoria" name="categoria" required placeholder="Ej: Electrónica, Ropa..." />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="f.invalid">
+            {{ editingId() ? 'Actualizar' : 'Crear Producto' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="loading()">
+    <div class="loading-spinner"></div>
+    <span>Cargando productos...</span>
+  </div>
+
+  <!-- Products Table -->
+  <div class="card" *ngIf="!loading()">
+    <div class="card-header">
+      <h2 class="card-title">Inventario</h2>
+      <span class="product-count">{{ productos().length }} producto{{ productos().length !== 1 ? 's' : '' }}</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table *ngIf="productos().length > 0; else empty">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Cantidad</th>
+            <th>Categoría</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of productos(); let i = index" [class.row-alt]="i % 2 !== 0">
+            <td class="td-nombre">{{ p.nombre }}</td>
+            <td class="precio">${{ p.precio | number:'1.2-2' }}</td>
+            <td class="center">
+              <span class="qty-badge">{{ p.cantidad }}</span>
+            </td>
+            <td><span class="badge">{{ p.categoria }}</span></td>
+            <td class="actions">
+              <button class="btn btn-edit" (click)="openEdit(p)">Editar</button>
+              <button class="btn btn-danger" (click)="deleteProducto(p._id!)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #empty>
+        <div class="empty-state">
+          <div class="empty-icon">🌾</div>
+          <p>No hay productos registrados.</p>
+          <p class="empty-sub">Haz clic en <strong>+ Nuevo Producto</strong> para comenzar.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+</main>
